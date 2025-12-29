@@ -23,7 +23,6 @@ app/chroma_db/
 # Server harus bersih, data di-upload ulang nanti via API
 *.pdf
 *.docx
-*.txt
 *.md
 !README.md
 

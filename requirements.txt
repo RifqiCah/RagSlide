@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+python-multipart
+langchain
+langchain-community
+langchain-core
+langchain-chroma
+langchain-openai
+langchain-huggingface
+langgraph
+chromadb
+llama-parse
+python-dotenv
+pypdf
+tavily-python
+httpx
+tiktoken
