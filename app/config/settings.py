@@ -33,3 +33,6 @@ CHILD_CHUNK_SIZE = 1000
 
 # Overlap: Agar tidak ada kalimat yang terpotong di perbatasan chunk
 CHUNK_OVERLAP = 500
+
+CHROMA_PATH = "/tmp/chroma_db"
+PARENT_DOC_STORE_PATH = "/tmp/parent_docs"
