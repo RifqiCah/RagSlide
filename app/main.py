@@ -5,21 +5,39 @@ import uvicorn
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
 from typing import Optional
+from fastapi.middleware.cors import CORSMiddleware
 
 # --- SETUP PATH IMPORT ---
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # --- MODULE INTERNAL ---
-from app.engine.document_loader import load_and_split_pdf
-from app.engine.vector_store import add_documents_to_db
-from app.agent.workflow import app as agent_app
-from app.config.settings import PARENT_DOC_STORE_PATH, CHROMA_PATH 
+# (Pastikan module ini ada, kalau error import, cek struktur folder)
+try:
+    from app.engine.document_loader import load_and_split_pdf
+    from app.engine.vector_store import add_documents_to_db
+    from app.agent.workflow import app as agent_app
+    from app.config.settings import PARENT_DOC_STORE_PATH, CHROMA_PATH 
+except ImportError:
+    # Fallback untuk testing lokal jika struktur folder beda
+    from engine.document_loader import load_and_split_pdf
+    from engine.vector_store import add_documents_to_db
+    from agent.workflow import app as agent_app
+    from config.settings import PARENT_DOC_STORE_PATH, CHROMA_PATH 
 
-# --- INISIALISASI APP ---
+# --- 1. INISIALISASI APP (CUKUP SEKALI SAJA!) ---
 app = FastAPI(
     title="DeepSeek RAG API",
     description="API Server untuk sistem RAG menggunakan DeepSeek & LangChain",
     version="1.0.0"
+)
+
+# --- 2. PASANG CORS DI APP YANG SAMA ---
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Bintang (*) artinya SEMUA boleh masuk (Aman buat dev)
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # --- SCHEMA DATA (Pydantic) ---
@@ -60,7 +78,7 @@ def read_root():
 
 @app.post("/reset", response_model=StatusResponse)
 def reset_system():
-    """Endpoint untuk mereset database (sama seperti tombol Reset di Streamlit)."""
+    """Endpoint untuk mereset database."""
     deleted = clean_database()
     return {
         "status": "success", 
@@ -88,7 +106,6 @@ async def upload_document(file: UploadFile = File(...)):
             f.write(content)
             
         # 4. Proses Dokumen (LlamaParse -> Indexing)
-        # Fungsi ini harusnya sudah menangani logic .join() di dalamnya atau di loader
         docs = load_and_split_pdf(file_path)
         
         if docs:
@@ -111,7 +128,7 @@ async def chat(request: ChatRequest):
         inputs = {"question": request.question}
         result = agent_app.invoke(inputs)
         
-        # Ambil hasil (sesuaikan key dictionary outputmu, biasanya 'generation' atau 'output')
+        # Ambil hasil (sesuaikan key dictionary outputmu)
         final_answer = result.get("generation", "Maaf, tidak ada jawaban.")
         
         return {"answer": final_answer}
@@ -121,6 +138,4 @@ async def chat(request: ChatRequest):
 
 # --- ENTRY POINT ---
 if __name__ == "__main__":
-    # Jalankan server dengan uvicorn
-    # Host 0.0.0.0 agar bisa diakses dari luar container
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=7860, reload=True)
