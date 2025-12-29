@@ -7,7 +7,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # --- LANGCHAIN CORE & MAIN ---
 from langchain_core.documents import Document
-from langchain.retrievers.parent_document_retriever import ParentDocumentRetriever
+from langchain.retrievers import ParentDocumentRetriever 
 from langchain.storage import LocalFileStore, EncoderBackedStore 
 
 # --- LANGCHAIN INTEGRATIONS ---
