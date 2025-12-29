@@ -1,27 +1,36 @@
-# 1. Gunakan Python versi ringan
+# Gunakan Python 3.10 sebagai base image
 FROM python:3.10-slim
 
-# 2. Buat user baru (Hugging Face tidak suka jalan sebagai root)
-RUN useradd -m -u 1000 user
-USER user
-ENV HOME=/home/user \
-    PATH=/home/user/.local/bin:$PATH
+# Set working directory di dalam container
+WORKDIR /home/user/app
 
-# 3. Siapkan folder kerja
-WORKDIR $HOME/app
+# Install dependencies sistem (gcc, dll) untuk jaga-jaga library Python butuh compile
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    software-properties-common \
+    && rm -rf /var/lib/apt/lists/*
 
-# 4. Copy file requirements & Install
-COPY --chown=user requirements.txt .
+# Copy file requirements dulu
+COPY requirements.txt .
+
+# Install Python libraries
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copy seluruh kode project ke dalam container
-COPY --chown=user . .
+# Copy seluruh kodingan ke dalam container
+COPY . .
 
-# 6. Buka permission untuk folder data (PENTING untuk ChromaDB)
-# Kita buat folder data/raw_pdfs dan parent_docs biar tidak error permission
-RUN mkdir -p data/raw_pdfs parent_docs chroma_db && \
-    chmod -R 777 data parent_docs chroma_db
+# --- BAGIAN PENTING (SOLUSI PERMISSION ERROR) ---
+# 1. Buat folder data secara manual biar root yang bikin
+RUN mkdir -p data/raw_pdfs chroma_db parent_docs
 
-# 7. Jalankan Server FastAPI
-# Port 7860 adalah port wajib di Hugging Face Spaces
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+# 2. Berikan izin FULL (777) ke SELURUH folder aplikasi (.)
+# Ini menjamin user manapun (termasuk user Hugging Face) bisa nulis database
+RUN chmod -R 777 .
+# ---------------------------------------------
+
+# Expose port 7860
+EXPOSE 7860
+
+# Jalankan aplikasi
+CMD ["python", "app/main.py"]
