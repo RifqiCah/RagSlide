@@ -1,0 +1,39 @@
+# --- 1. Python & Virtual Environment (Wajib) ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+
+# --- 2. Environment Variables (SANGAT PENTING/RAHASIA) ---
+.env
+.env.local
+
+# --- 3. Database & Vector Store (ChromaDB) ---
+# Kita tidak mau upload database lokal ke server
+*.sqlite3
+*.db
+*.pkl
+chroma_db/
+app/chroma_db/
+
+# --- 4. Data & Dokumen (PDF/Input) ---
+# Server harus bersih, data di-upload ulang nanti via API
+*.pdf
+*.docx
+*.txt
+*.md
+!README.md
+
+# --- 5. Folder Data Spesifik Proyek Kamu ---
+data/
+app/data/
+parent_docs/
+raw_pdfs/
+
+# --- 6. System & IDE Junk ---
+.DS_Store
+.vscode/
+.idea/
