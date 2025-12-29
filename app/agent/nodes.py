@@ -33,7 +33,7 @@ def transform_query(state):
             latar belakang, tujuan, ruang lingkup, metodologi, pembahasan, hasil, dan kesimpulan.
             Contoh:
             "Dokumen ini menjelaskan/isinya tentang apa?"
-            → "Penjelasan mengenai konteks penelitian secara keseluruhan."
+            → "Penjelasan mengenai konteks penelitian secara keseluruhan, misalnya latar belakang, tujuan, ruang lingkup, metodologi, pembahasan, hasil, dan kesimpulan, bukan hanya terpaku pada metodologi penelitian.
 
         - Jika pertanyaan SPESIFIK (metode, algoritma, evaluasi, dataset, hasil):
             → Fokuskan hanya pada aspek tersebut tanpa menambahkan topik lain.
