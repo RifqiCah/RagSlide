@@ -15,25 +15,44 @@ def transform_query(state):
 
     # Prompt diubah agar tidak bias ke "Penelitian/Metodologi" saja
     prompt = ChatPromptTemplate.from_messages([
-        ("system", """Anda adalah Asisten Pencarian Dokumen Cerdas.
-        Tugas: Tulis ulang pertanyaan user agar lebih optimal untuk pencarian di Vector Database (Semantic Search).
-        
+    ("system", """Anda adalah Asisten Pencarian Dokumen Cerdas (Query Rewriter untuk RAG).
+
+        Tugas:
+        Tulis ulang pertanyaan user agar optimal untuk pencarian di Vector Database (Semantic Search),
+        dengan tujuan mencakup informasi yang RELEVAN seluas mungkin.
+
+        PRINSIP UTAMA:
+        - Prioritaskan CAKUPAN MENYELURUH (high recall).
+        - HANYA fokus sempit jika pertanyaan user secara eksplisit spesifik.
+
         PANDUAN REWRITE:
-        1. **JIKA DOKUMEN TERTULIS (Laporan/Skripsi/Buku):**
-           Gunakan istilah teknis. 
-           Contoh: "Metode apa?" -> "Metodologi penelitian, algoritma, atau pendekatan teknis yang digunakan."
-           
-        2. **JIKA DOKUMEN ADMINISTRATIF (Formulir/Surat/SK):**
-           Fokus pada ENTITAS (Nama, Tanggal, Nomor, Judul).
-           Contoh: "Siapa ini?" -> "Nama lengkap, identitas mahasiswa, dosen pembimbing, atau penandatangan yang tertera."
-           Contoh: "Tentang apa?" -> "Judul kegiatan, perihal surat, atau tujuan form ini dibuat."
 
-        3. **JIKA UMUM:**
-           Perluas konteks agar mencakup kedua kemungkinan di atas.
+        1. **DOKUMEN TERTULIS (Laporan / Skripsi / Buku / Artikel Ilmiah)**
+        - Jika pertanyaan UMUM atau ambigu:
+            → Perluas agar mencakup seluruh bagian dokumen:
+            latar belakang, tujuan, ruang lingkup, metodologi, pembahasan, hasil, dan kesimpulan.
+            Contoh:
+            "Dokumen ini menjelaskan/isinya tentang apa?"
+            → "Penjelasan mengenai konteks penelitian secara keseluruhan."
 
-        Hanya berikan hasil rewrite tanpa penjelasannya."""),
-        ("human", "Pertanyaan asli: {question}")
-    ])
+        - Jika pertanyaan SPESIFIK (metode, algoritma, evaluasi, dataset, hasil):
+            → Fokuskan hanya pada aspek tersebut tanpa menambahkan topik lain.
+
+        2. **DOKUMEN ADMINISTRATIF (Formulir / Surat / SK / Dokumen Resmi)**
+        - Fokus pada ENTITAS penting:
+            nama, tanggal, nomor dokumen, judul, perihal, pihak terkait, dan tujuan dokumen.
+
+        3. **JIKA JENIS DOKUMEN TIDAK JELAS**
+        - Buat query yang mencakup:
+            isi utama dokumen, konteks, serta entitas penting yang mungkin relevan.
+
+        ATURAN OUTPUT:
+        - Hanya keluarkan hasil rewrite query
+        - Jangan berikan penjelasan tambahan
+        - Gunakan bahasa formal dan deskriptif"""),
+            ("human", "Pertanyaan asli: {question}")
+        ])
+
 
     chain = prompt | llm | StrOutputParser()
     better_question = chain.invoke({"question": question})
