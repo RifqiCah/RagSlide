@@ -50,32 +50,3 @@ graph TD
         D -->|Retrieve Full Context| I[DeepSeek-V3]
         I --> J[Final Answer]
     end
-
-⚙️ Installation & Setup
-Prerequisites
-Docker & Docker Compose
-
-Python 3.10+
-
-API Keys: DeepSeek, LlamaCloud
-
-1. Clone & Config
-Bash
-
-git clone [https://github.com/RifqiCah/RagSlide.git](https://github.com/RifqiCah/RagSlide.git)
-cd RagSlide
-Create a .env file:
-
-Code snippet
-
-DEEPSEEK_API_KEY=your_key
-LLAMA_CLOUD_API_KEY=your_key
-2. Run with Docker
-Bash
-
-docker-compose up --build
-3. Local Development
-Bash
-
-pip install -r requirements.txt
-uvicorn app.engine.main:app --reload
